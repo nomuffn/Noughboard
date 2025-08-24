@@ -1,128 +1,35 @@
 <template>
     <div v-if="selectedDashboard" class="home flex flex-col">
-        <div class="flex self-center items-center">
-            <Button
-                icon="pi pi-angle-left"
-                class="m-3 p-button-text"
-                @click="selectDashboard(false)"
-            />
-
-            <Dropdown
-                class="dashboard-selector"
-                v-model="selectedDashboard"
-                :options="dashboards"
-                optionLabel="title"
-            />
-
-            <!-- <b-dropdown
-                v-model="selectedDashboard"
-                :scrollable="true"
-                :max-height="250"
-                aria-role="list"
-            >
-                <template #trigger>
-                    <div class="flex items-center py-3 px-5 rounded-md bg-slate-700">
-                        <p class="mr-4 text-2xl font-bold">{{ dashboard.title }}</p>
-                        <b-icon icon="menu-down"> </b-icon>
-                    </div>
-                </template>
-
-                <b-dropdown-item
-                    v-for="(item, index) in dashboards"
-                    :key="index"
-                    :value="index"
-                    aria-role="listitem"
-                    style="padding-right: 10px"
-                >
-                    <div class="flex items-center">
-                        <b-icon :icon="item.icon || 'home'"></b-icon>
-                        <p class="mx-4 text-lg font-bold">{{ item.title }}</p>
-                        <Button
-                            class="ml-auto"
-                            type="is-text"
-                            icon-right="pencil"
-                            @click.stop="editDashboard(false, index)"
-                        />
-                    </div>
-                </b-dropdown-item>
-                <div class="flex justify-center">
-                    <Button
-                        @click="editDashboard(true)"
-                        type="is-text"
-                        icon-right="plus"
-                    />
-                </div>
-            </b-dropdown> -->
-
-            <!-- <div class="flex items-center p-3 rounded-md bg-slate-700">
-            </div> -->
-            <Button
-                icon="pi pi-angle-right"
-                class="m-3 p-button-text"
-                @click="selectDashboard()"
-            />
-        </div>
-        <div class="buttons flex mt-3 mx-4 p-3 rounded-md max-w-50 self-center">
-            <Button
-                class="m-3"
-                icon="pi pi-plus"
-                @click="addBlock"
-                :disabled="!this.blocks.length"
-            />
-            <Button class="m-3" icon="pi pi-file-export" @click="exportDb" />
-            <Button class="m-3" icon="pi pi-file-import" @click="importDb" />
-            <Button
-                class="m-3"
-                icon="pi pi-cog"
-                @click="editDashboard()"
-                :disabled="!this.blocks.length"
-            />
-            <Button
-                class="m-3"
-                icon="pi pi-plus"
-                @click="editDashboard(true)"
-                :disabled="!this.blocks.length"
-            />
-        </div>
+        <TheHeader
+            :dashboards="dashboards"
+            :selected-dashboard.sync="selectedDashboard"
+            :user="user"
+            @select-dashboard="selectDashboard"
+            @show-login-modal="showLoginModal"
+            @logout="logout"
+        />
+        <ActionButtons
+            :user="user"
+            :blocks="blocks"
+            @add-block="addBlock"
+            @export-db="exportDb"
+            @import-db="importDb"
+            @edit-dashboard="editDashboard"
+            @save-to-cloud="saveToCloud"
+            @fetch-from-cloud="fetchFromCloud"
+        />
 
         <div class="flex">
-            <div
-                class="tree flex flex-col"
+            <TreeView
                 v-if="selectedDashboard.useTree && selectedDashboard.tree"
-            >
-                <Tree
-                    :value="selectedDashboard.tree"
-                    selectionMode="single"
-                    :selectionKeys.sync="selectedTreeNode"
-                    :expandedKeys="selectedDashboard.treeExpandedKeys"
-                    @node-expand="saveDashboard"
-                    @node-collapse="saveDashboard"
-                    @node-select="saveDashboard"
-                >
-                    <template #default="slotProps">
-                        <div
-                            class="flex items-center"
-                            :style="
-                                slotProps.node.children == 0
-                                    ? 'margin-left: -35px'
-                                    : 'margin-left: -15px'
-                            "
-                        >
-                            <b class="mr-2 mb-1">{{ slotProps.node.label }}</b>
-                            <Button
-                                class="ml-auto p-button-text p-button-secondary"
-                                icon="pi pi-cog"
-                                @click.stop="editTreeNode(slotProps.node)"
-                            />
-                        </div>
-                    </template>
-                </Tree>
-                <Button
-                    class="self-center p-button-text"
-                    icon="pi pi-plus"
-                    @click.stop="editTreeNode()"
-                />
-            </div>
+                :tree="selectedDashboard.tree"
+                :selected-tree-node.sync="selectedTreeNode"
+                :expanded-keys.sync="selectedDashboard.treeExpandedKeys"
+                @node-expand="saveDashboard"
+                @node-collapse="saveDashboard"
+                @node-select="saveDashboard"
+                @edit-tree-node="editTreeNode"
+            />
 
             <div v-if="this.selectedDashboard.encrypt && !this.blocks.length">
                 <InputText
@@ -162,6 +69,11 @@ import twitch from '@/lib/twitch'
 import EditBlockModal from '@/components/modals/EditBlockModal.vue'
 import EditDashboard from '@/components/modals/EditDashboard.vue'
 import EditTreeNode from '@/components/modals/EditTreeNode.vue'
+import LoginModal from '@/components/modals/LoginModal.vue'
+import TheHeader from '@/components/layout/TheHeader.vue'
+import ActionButtons from '@/components/layout/ActionButtons.vue'
+import TreeView from '@/components/layout/TreeView.vue'
+import api from '@/lib/api'
 
 import defaultData from '@/lib/defaultData'
 
@@ -169,6 +81,11 @@ import { encrypt, decrypt } from '@/lib/encrypt'
 
 export default {
     name: 'Home',
+    components: {
+        TheHeader,
+        ActionButtons,
+        TreeView,
+    },
     data() {
         return {
             // cant use live query, it would loop the saves, can probably be throttled but this is fine for now. dont need livequeries
@@ -176,6 +93,7 @@ export default {
             dashboards: null,
             selectedDashboard: null,
             temporaryPassword: null,
+            user: null,
         }
     },
     watch: {
@@ -474,6 +392,47 @@ export default {
             await db.import(new Blob([defaultData]))
             window.history.go()
         },
+
+        showLoginModal() {
+            this.$buefy.modal.open({
+                parent: this,
+                component: LoginModal,
+                hasModalCard: true,
+                trapFocus: true,
+                events: {
+                    register: this.register,
+                },
+            });
+        },
+
+        async register(credentials) {
+            try {
+                await api.post('/register', credentials);
+                this.$toast.open({
+                    message: 'Registration successful! You can now log in.',
+                    type: 'is-success',
+                });
+                // Optionally close the modal on success
+                // this.$buefy.modal.close();
+            } catch (error) {
+                const errorMessage = error.response?.data?.message || 'An unknown error occurred.';
+                this.$toast.open({
+                    message: `Registration failed: ${errorMessage}`,
+                    type: 'is-danger',
+                });
+            }
+        },
+
+        // Placeholder methods for now
+        logout() {
+            console.log("logout called");
+        },
+        saveToCloud() {
+            console.log("saveToCloud called");
+        },
+        fetchFromCloud() {
+            console.log("fetchFromCloud called");
+        }
     },
 }
 </script>
