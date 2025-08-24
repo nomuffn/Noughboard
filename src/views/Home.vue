@@ -113,6 +113,11 @@ export default {
     async mounted() {
         await this.loadDashboards()
 
+        const token = localStorage.getItem('authToken');
+        if (token) {
+            this.fetchUser();
+        }
+
         // this.$toast.open({
         //     duration: 5000,
         //     message: `danger toast test, Something's not good, also I'm on <b>bottom</b>`,
@@ -401,8 +406,36 @@ export default {
                 trapFocus: true,
                 events: {
                     register: this.register,
+                    login: this.login,
                 },
             });
+        },
+
+        async login(credentials) {
+            try {
+                const response = await api.post('/login', credentials);
+                const token = response.data.token;
+                localStorage.setItem('authToken', token);
+                await this.fetchUser();
+                // Close the modal on successful login
+                this.$buefy.modal.getTop().close();
+            } catch (error) {
+                const errorMessage = error.response?.data?.message || 'An unknown error occurred.';
+                this.$toast.open({
+                    message: `Login failed: ${errorMessage}`,
+                    type: 'is-danger',
+                });
+            }
+        },
+
+        async fetchUser() {
+            try {
+                const response = await api.get('/user');
+                this.user = response.data;
+            } catch (error) {
+                // This can happen if the token is expired
+                this.logout();
+            }
         },
 
         async register(credentials) {
@@ -423,15 +456,83 @@ export default {
             }
         },
 
-        // Placeholder methods for now
-        logout() {
-            console.log("logout called");
+        async logout() {
+            try {
+                await api.post('/logout');
+            } catch (error) {
+                // Handle errors, but logout on the frontend anyway
+                console.error("Logout failed on backend, but logging out on frontend.", error);
+            } finally {
+                localStorage.removeItem('authToken');
+                this.user = null;
+            }
         },
-        saveToCloud() {
-            console.log("saveToCloud called");
+
+        async saveToCloud() {
+            this.$toast.open({ message: 'Saving to cloud...', type: 'is-info' });
+            try {
+                const payload = {
+                    dashboards: await db.dashboards.toArray(),
+                    blocks: await db.blocks.toArray(),
+                    tasks: await db.tasks.toArray(),
+                    states: await db.states.toArray(),
+                };
+
+                await api.post('/data', payload);
+
+                this.$toast.open({
+                    message: 'Successfully saved to cloud!',
+                    type: 'is-success',
+                });
+            } catch (error) {
+                const errorMessage = error.response?.data?.message || 'An unknown error occurred.';
+                this.$toast.open({
+                    message: `Failed to save to cloud: ${errorMessage}`,
+                    type: 'is-danger',
+                });
+            }
         },
+
         fetchFromCloud() {
-            console.log("fetchFromCloud called");
+            this.$buefy.dialog.confirm({
+                title: 'Fetch From Cloud',
+                message: 'Are you sure you want to fetch data from the cloud? This will **overwrite all your local data**.',
+                confirmText: 'Fetch and Overwrite',
+                type: 'is-danger',
+                onConfirm: async () => {
+                    this.$toast.open({ message: 'Fetching from cloud...', type: 'is-info' });
+                    try {
+                        const response = await api.get('/data');
+                        const data = response.data;
+
+                        // Clear local DB
+                        await db.tasks.clear();
+                        await db.states.clear();
+                        await db.blocks.clear();
+                        await db.dashboards.clear();
+
+                        // Populate local DB with fetched data
+                        await db.dashboards.bulkAdd(data.dashboards);
+                        await db.blocks.bulkAdd(data.blocks);
+                        await db.tasks.bulkAdd(data.tasks);
+                        await db.states.bulkAdd(data.states);
+
+                        // Reload the app state from the new local data
+                        await this.loadDashboards();
+
+                        this.$toast.open({
+                            message: 'Successfully fetched from cloud!',
+                            type: 'is-success',
+                        });
+                    } catch (error) {
+                        const errorMessage = error.response?.data?.message || 'An unknown error occurred.';
+                        this.$toast.open({
+                            message: `Failed to fetch from cloud: ${errorMessage}`,
+                            type: 'is-danger',
+                        });
+                    }
+                },
+            });
         }
     },
 }
