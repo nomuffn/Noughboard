@@ -2,16 +2,17 @@
     <div class="newTaskModal modal-card" style="width: auto; min-width: 400px">
         <header class="modal-card-head">
             <p class="modal-card-title">
-                {{ treeNode ? `Edit Tree Node ${treeNode.label}` : 'New Tree Node' }}
+                {{ treeNode ? `Edit Node: ${treeNode.label}` : 'New Tree Node' }}
             </p>
         </header>
         <section class="modal-card-body">
-            <InputText label="Title" v-model="newNode.label"></InputText>
-            <Checkbox label="New Node" v-model="createNew" :disabled="!treeNode" />
+            <InputText label="Node Name" v-model="newNode.label"></InputText>
+            <Checkbox label="Add as child node" v-model="createNew" :disabled="!treeNode" />
         </section>
         <footer class="modal-card-foot">
             <Button
-                :label="deleteSure ? 'Sure?' : 'Delete'"
+                v-if="treeNode"
+                :label="deleteSure ? 'Confirm Delete' : 'Delete'"
                 class="mr-auto"
                 type="is-danger"
                 @click="deleteNode"
@@ -24,30 +25,27 @@
 </template>
 
 <script>
-import { db } from '@/lib/db'
-
 export default {
     props: {
         treeNode: {
-            required: true,
+            default: null,
         },
     },
     data() {
         return {
             deleteSure: false,
             createNew: false,
-            newNode: structuredClone(this.treeNode),
+            newNode: structuredClone(this.treeNode) || {},
         }
     },
     created() {
-        if (!this.newNode) {
-            this.newNode = {}
+        if (!this.treeNode) {
+            this.newNode = { label: '' }
             this.createNew = true
         }
     },
     methods: {
         async save() {
-            // await db.dashboards.put(this.dashboardData)
             let emit = 'update'
             if (this.createNew) {
                 emit = 'create'
@@ -59,15 +57,14 @@ export default {
         },
         async deleteNode() {
             if (!this.deleteSure) return (this.deleteSure = true)
-            // await db.dashboards.delete(this.dashboardData.id)
+            this.$emit('delete', this.treeNode)
             this.$emit('close')
             this.deleteSure = false
         },
     },
-    watch: {},
     computed: {
         submitDisabled() {
-            return false
+            return !this.newNode?.label?.trim()?.length
         },
     },
 }

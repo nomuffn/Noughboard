@@ -7,7 +7,6 @@
             <div class="flex items-center justify-between">
                 <Button class="m-1" icon="pi pi-angle-left" @click="loadValues()" />
                 <p>
-                    <!-- geil -->
                     {{
                         new Date(
                             new Date().setDate(date.getDate() - DAYS + 1),
@@ -57,8 +56,6 @@ export default {
     },
     methods: {
         async loadValues(backwards = true) {
-            // https://pbs.twimg.com/media/EyHL52LWYAUJBKh?format=jpg&name=900x900
-
             this.values = []
 
             if (backwards) {

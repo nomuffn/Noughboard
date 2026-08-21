@@ -132,13 +132,13 @@ export default {
             try {
                 let result = await new Lambda(this.input.lambda).run()
                 let resultJson = JSON.stringify(result)
-                let toastMessage = '...too long, check console logs 🤓'
+                let toastMessage = 'Output exceeds limit. See browser console for details.'
                 if (resultJson.length <= 500) {
                     toastMessage = resultJson
                 }
                 this.$toast.open({
                     duration: 5000,
-                    message: 'Result is: ' + toastMessage,
+                    message: 'Execution Result: ' + toastMessage,
                     position: 'is-bottom',
                     type: 'is-success',
                 })

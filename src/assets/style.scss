@@ -2,7 +2,7 @@
 @tailwind components;
 @tailwind utilities;
 
-// bulma is incredibly fucking impossible to overwrite properly without importing it entirely (@import "~bulma") and causing beautiful webpack to compile for 5000000000000000000000000000000000 years on every single change of a character, dont even bother LOL!!!!!!!!!!!!!!!
+// Theme overrides
 // @import './scss/bulma-dark-theme.scss';
 
 #app {

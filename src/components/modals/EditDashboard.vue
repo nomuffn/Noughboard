@@ -21,7 +21,7 @@
         <footer class="modal-card-foot">
             <Button
                 v-if="isNew"
-                :label="deleteSure ? 'Sure?' : 'Delete'"
+                :label="deleteSure ? 'Confirm Delete' : 'Delete'"
                 class="mr-auto"
                 type="is-danger"
                 @click="deleteDb"

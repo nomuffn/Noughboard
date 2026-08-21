@@ -54,7 +54,7 @@ export default {
                 type: 'counter',
                 id: slugify(this.input.key),
                 date: new Date().toLocaleDateString(),
-                ...count, // lohl
+                ...count,
             }
         },
         async load() {

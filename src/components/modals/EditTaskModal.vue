@@ -14,7 +14,7 @@
         </section>
         <footer class="modal-card-foot justify-end">
             <Button
-                :label="deleteSure ? 'Sure?' : 'Delete'"
+                :label="deleteSure ? 'Confirm Delete' : 'Delete'"
                 class="mr-auto p-button-danger"
                 v-if="task.id"
                 @click="deleteTask()"

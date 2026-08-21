@@ -1,6 +1,6 @@
 <template>
-    <div class="imageBlock" v-if="!edit">
-        <img :src="input.link" />
+    <div class="imageBlock w-full h-full overflow-hidden" v-if="!edit">
+        <img :src="input.link" class="w-full h-full object-cover rounded-md" />
     </div>
     <div v-else class="imageBlock">
         <InputText v-model="input.link" label="Direct image link"></InputText>

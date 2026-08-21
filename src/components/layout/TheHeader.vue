@@ -8,8 +8,9 @@
 
         <Dropdown
             class="dashboard-selector"
-            :model-value="selectedDashboard"
-            @update:modelValue="$emit('update:selectedDashboard', $event)"
+            :value="selectedDashboard"
+            @input="onSelect"
+            @change="onSelect($event.value)"
             :options="dashboards"
             optionLabel="title"
         />
@@ -21,7 +22,7 @@
         />
 
         <div class="ml-auto flex items-center">
-            <Button v-if="!user" label="Login" @click="$emit('show-login-modal')" />
+            <!-- <Button v-if="!user" label="Login" @click="$emit('show-login-modal')" /> -->
             <div v-if="user" class="flex items-center">
                 <span class="mr-4">Welcome, {{ user.name }}</span>
                 <Button label="Logout" @click="$emit('logout')" class="p-button-secondary" />
@@ -39,8 +40,7 @@ export default {
         },
         selectedDashboard: {
             type: Object,
-            // Can be null initially
-            // required: true,
+            default: null,
         },
         user: {
             type: Object,
@@ -48,5 +48,12 @@ export default {
         },
     },
     emits: ['select-dashboard', 'update:selectedDashboard', 'show-login-modal', 'logout'],
-};
+    methods: {
+        onSelect(val) {
+            if (val) {
+                this.$emit('update:selectedDashboard', val)
+            }
+        },
+    },
+}
 </script>

@@ -27,7 +27,7 @@
             <Button v-if="block.id" label="Archive" class="p-button-warning" disabled />
             <Button
                 v-if="block.id"
-                :label="deleteSure ? 'Sure?' : 'Delete'"
+                :label="deleteSure ? 'Confirm Delete' : 'Delete'"
                 class="p-button-danger mx-2 mr-auto"
                 @click="deleteBlock()"
             />

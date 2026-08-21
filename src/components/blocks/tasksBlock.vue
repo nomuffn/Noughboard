@@ -86,7 +86,7 @@ export default {
         dailyTimer() {
             console.log('task timer')
 
-            // only yoink hours & minutes from resetTime
+            // extract hours & minutes from resetTime
             let resetTime = new Date(Date.parse(this.input.dailyResetTime))
             resetTime.setDate(resetTime.getDate() - 7)
 

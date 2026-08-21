@@ -4,7 +4,6 @@
             class="m-3"
             icon="pi pi-plus"
             @click="$emit('add-block')"
-            :disabled="!blocks.length"
         />
         <Button class="m-3" icon="pi pi-file-export" @click="$emit('export-db')" />
         <Button class="m-3" icon="pi pi-file-import" @click="$emit('import-db')" />
@@ -12,13 +11,11 @@
             class="m-3"
             icon="pi pi-cog"
             @click="$emit('edit-dashboard')"
-            :disabled="!blocks.length"
         />
         <Button
             class="m-3"
             icon="pi pi-plus"
             @click="$emit('edit-dashboard', true)"
-            :disabled="!blocks.length"
         />
 
         <template v-if="user">

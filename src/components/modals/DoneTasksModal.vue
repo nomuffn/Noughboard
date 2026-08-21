@@ -1,7 +1,7 @@
 <template>
     <div class="doneTasksModal modal-card" style="width: auto; min-width: 400px">
         <header class="modal-card-head">
-            <p class="modal-card-title">Done'd tasks for '{{ category }}'</p>
+            <p class="modal-card-title">Completed Tasks for '{{ category }}'</p>
         </header>
         <section class="modal-card-body">
             <TasksViewer v-if="tasks.length" :tasks="tasks" :archive="true" />
